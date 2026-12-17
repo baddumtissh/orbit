@@ -1,0 +1,52 @@
+{
+  "about": "The 3D printed parts of Orbit, mm, and what they fit to: the LEDs they hold, the motor and the cuts in the board. The one place their design lives: the web viewer draws them from this (and its 3D print view's Save button writes it), and cad/print_parts.py makes the STEP and STL files from it. Heights are above the board's front face. Where each value comes from is in cad/README.md.",
+  "lights": {
+    "strip": { "centre": 11, "wide": 10, "count": 2, "thick": 2.5 },
+    "ring": { "across": 44, "inside": 32, "thick": 3.5 }
+  },
+  "motor": {
+    "shaft": { "across": 5, "flat": 4.6, "out": 19.65 },
+    "face": 42.3,
+    "boss": 21,
+    "bossTall": 2,
+    "screws": 31
+  },
+  "board": { "thick": 18, "motorPocket": 10, "bossSlack": 0.1, "pinHoles": 3.5, "wireHole": 6, "wireHoleAt": 26 },
+  "disc": {
+    "across": 75,
+    "skin": 0.8,
+    "lining": 0.8,
+    "front": 1,
+    "gap": 1,
+    "rim": 1,
+    "openings": { "shape": "slot", "count": 12, "width": 4, "lean": 30, "height": 14, "seed": 1, "upTo": 22 },
+    "post": { "across": 9, "bottom": 1, "slack": 0.1 }
+  },
+  "sleeve": { "on": false, "inside": 72, "wall": 1, "more": 1 },
+  "ledMount": {
+    "wall": 1.6,
+    "clear": 1,
+    "top": 22,
+    "collar": 1.2,
+    "collarStep": 1.2,
+    "shelf": 0.9,
+    "shelfAngle": 63.3,
+    "bevelAt": 4.5,
+    "shelfEase": 1,
+    "ribs": { "count": 6, "first": 30, "thick": 1.2 },
+    "ringSlack": 0.3,
+    "ringSlackIn": 0.3,
+    "ringWall": 2,
+    "wedge": 4,
+    "shelfDrop": 2.5,
+    "ringStop": 1.5,
+    "stripStep": 0.6,
+    "foot": { "gap": 0.75, "thick": 1, "out": 0.5 },
+    "hub": { "wall": 3.5, "slack": 0.5, "fillet": 2 },
+    "arms": { "count": 3, "first": 90, "step": 90, "wide": 6, "thick": 2.5 },
+    "pins": { "across": 6, "hole": 6.1, "boss": 9.2, "long": 3, "at": 11 },
+    "wires": { "at": 0, "shape": "slot", "wide": 3.5, "tall": 16, "round": 6 },
+    "tunnel": 18,
+    "tunnelUp": 0.5
+  }
+}

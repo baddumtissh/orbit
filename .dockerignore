@@ -1,0 +1,5 @@
+# only the built page and the server settings go to Fly
+*
+!dist
+!dist/**
+!nginx.conf

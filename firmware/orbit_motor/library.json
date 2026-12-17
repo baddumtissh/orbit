@@ -1,0 +1,5 @@
+{
+  "name": "orbit_motor",
+  "build": { "libArchive": false },
+  "dependencies": {}
+}

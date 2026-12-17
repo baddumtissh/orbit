@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Orbit electronics: wiring and setup</title>
+<style>
+@page{size:A4;margin:14mm 14mm 16mm}
+*{box-sizing:border-box}
+body{margin:0;font:10pt/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d1d1f}
+h1{font-size:20pt;margin:0 0 2mm;letter-spacing:-.01em}
+h2{font-size:13pt;margin:7mm 0 2.5mm;padding-bottom:1mm;border-bottom:1.5px solid #1d1d1f}
+h3{font-size:10.5pt;margin:4mm 0 1.5mm}
+p{margin:0 0 2.5mm}
+.lede{color:#555;margin-bottom:4mm}
+.page{break-after:page}
+table{width:100%;border-collapse:collapse;margin:1mm 0 3mm;font-size:9.2pt}
+th,td{text-align:left;vertical-align:top;padding:1.3mm 2mm;border-bottom:.6px solid #ccc}
+th{background:#f2f2f2;font-weight:600}
+code,.mono{font-family:"SF Mono",Menlo,monospace;font-size:8.8pt}
+pre{background:#f4f4f4;border-radius:2mm;padding:2.5mm 3mm;margin:1mm 0 3mm;font-size:8.8pt;white-space:pre-wrap}
+ol,ul{margin:0 0 3mm;padding-left:5mm}li{margin-bottom:1.3mm}
+.warn{border-left:3px solid #e0262b;background:#fdf0f0;padding:2.5mm 3mm;margin:2mm 0 3mm;break-inside:avoid}
+.tip{border-left:3px solid #f28c28;background:#fff6ec;padding:2.5mm 3mm;margin:2mm 0 3mm;break-inside:avoid}
+.legend{display:flex;flex-wrap:wrap;gap:1.5mm 5mm;font-size:8.6pt;margin-top:2mm}
+.legend span{display:inline-flex;align-items:center;gap:1.5mm}
+.legend i{display:inline-block;width:8mm;height:0;border-top:3px solid}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.step{display:inline-block;width:5mm;height:5mm;border-radius:50%;background:#1d1d1f;color:#fff;text-align:center;font-size:8pt;line-height:5mm;font-weight:700;margin-right:1mm}
+svg text{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+.small{font-size:8.6pt;color:#555}
+</style></head><body>
+
+<!-- ============ PAGE 1: the diagram ============ -->
+<section class="page">
+<h1>Orbit electronics: wiring</h1>
+<p class="lede">ESP32-WROOM-32D running WLED with the Orbit motor add-on · TMC2209 stepper driver · NEMA 17 motor · 16-LED ring and two 11-LED RGBW strips · one 5 V 5 A supply.</p>
+
+<svg viewBox="0 0 1060 1175" width="100%" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+</defs>
+<style>
+  .box{fill:#fafafa;stroke:#1d1d1f;stroke-width:2}
+  .title{font-size:19px;font-weight:700}
+  .sub{font-size:13px;fill:#555}
+  .pin{font-size:13px;font-weight:600}
+  .lab{font-size:12px;fill:#333}
+  .w{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  .v5{stroke:#e0262b}.gnd{stroke:#222}.data{stroke:#1f9d55}.v33{stroke:#f28c28}
+  .cA{stroke:#c2185b}.cB{stroke:#16a085}.stp{stroke:#8e44ad}.dir{stroke:#1e88e5}.en{stroke:#7f8c8d}
+  .L{stroke:#8b5a2b}.N{stroke:#1565c0}.E{stroke:#2e9d3a;stroke-dasharray:9 5}
+  .dot{stroke:none}
+  .term{fill:#fff;stroke:#1d1d1f;stroke-width:1.5}
+</style>
+
+<!-- ===== power supply ===== -->
+<rect class="box" x="130" y="40" width="360" height="190" rx="8"/>
+<text class="title" x="150" y="72">Power supply S-25-5</text>
+<text class="sub" x="150" y="94">5 V · 5 A · mains in</text>
+<g font-size="13" font-weight="600" text-anchor="middle">
+  <rect class="term" x="150" y="182" width="30" height="34" rx="3"/><text x="165" y="204">L</text>
+  <rect class="term" x="200" y="182" width="30" height="34" rx="3"/><text x="215" y="204">N</text>
+  <rect class="term" x="250" y="182" width="30" height="34" rx="3"/><text x="265" y="204">⏚</text>
+  <rect class="term" x="330" y="182" width="30" height="34" rx="3"/><text x="345" y="204">V−</text>
+  <rect class="term" x="400" y="182" width="30" height="34" rx="3"/><text x="415" y="204">V+</text>
+</g>
+<text class="lab" x="380" y="170" text-anchor="middle">5 V out</text>
+<!-- mains -->
+<path class="w L" d="M165,216 V252 H40"/>
+<path class="w N" d="M215,216 V268 H40"/>
+<path class="w E" d="M265,216 V284 H40"/>
+<text class="lab" x="40" y="240" font-weight="700">MAINS IN</text>
+<text class="lab" x="40" y="302">L brown · N blue · earth green/yellow</text>
+
+<!-- ===== rails ===== -->
+<path class="w v5" d="M110,330 H1000" stroke-width="6"/>
+<path class="w gnd" d="M60,360 H1000" stroke-width="6"/>
+<text x="1005" y="335" font-size="14" font-weight="700" fill="#e0262b">+5 V</text>
+<text x="1005" y="365" font-size="14" font-weight="700">GND</text>
+<path class="w v5" d="M415,216 V330"/>
+<path class="w gnd" d="M345,216 V360"/>
+<circle class="dot" cx="415" cy="330" r="7" fill="#e0262b"/>
+<circle class="dot" cx="345" cy="360" r="7" fill="#222"/>
+
+<!-- ===== ESP32 ===== -->
+<rect class="box" x="150" y="440" width="210" height="360" rx="8"/>
+<text class="title" x="168" y="472">ESP32</text>
+<text class="sub" x="168" y="492">WROOM-32D dev board</text>
+<rect x="166" y="560" width="64" height="140" rx="4" fill="#d9d9de" stroke="#999"/>
+<text class="sub" x="198" y="626" text-anchor="middle">USB</text>
+<text class="sub" x="198" y="642" text-anchor="middle">below</text>
+<!-- top pins -->
+<path class="w v5" d="M200,440 V330"/><circle class="dot" cx="200" cy="330" r="7" fill="#e0262b"/>
+<path class="w gnd" d="M250,440 V360"/><circle class="dot" cx="250" cy="360" r="7" fill="#222"/>
+<text class="pin" x="200" y="430" text-anchor="middle" dx="-22">5V</text>
+<text class="pin" x="250" y="430" text-anchor="middle" dx="26">GND</text>
+<!-- right pins -->
+<g class="pin" text-anchor="end">
+  <text x="352" y="605">GPIO 27</text>
+  <text x="352" y="627">3V3</text>
+  <text x="352" y="649">GPIO 25</text>
+  <text x="352" y="671">GPIO 26</text>
+  <text x="352" y="693">GND</text>
+</g>
+<text class="pin" x="310" y="772" text-anchor="middle">GPIO</text><text class="pin" x="298" y="790" text-anchor="middle">16</text><text class="pin" x="324" y="790" text-anchor="middle">17</text>
+
+<!-- ===== carrier board, drawn as in the photo ===== -->
+<text class="title" x="470" y="396" font-size="16">Carrier board, as in your photo</text>
+<rect x="470" y="405" width="399" height="420" rx="10" fill="#151515" stroke="#000" stroke-width="2"/>
+<g fill="#f3efe6" stroke="#fff" stroke-width="4">
+  <circle cx="495" cy="439" r="11"/><circle cx="839" cy="435" r="11"/>
+  <circle cx="504" cy="772" r="11"/><circle cx="840" cy="764" r="11"/>
+</g>
+<text transform="rotate(90 484 492)" x="484" y="492" font-size="14" fill="#fff" font-family="Menlo,monospace">STEPPER Driver</text>
+
+<!-- warning callout -->
+<g font-size="9.5" font-weight="700" fill="#ff6b6b">
+  <text x="514" y="424">Driver goes in with</text>
+  <text x="514" y="437">EN pin top-left,</text>
+  <text x="514" y="450">VM pin top-right</text>
+  <text x="514" y="463">(next to ▲VIN)</text>
+</g>
+
+<!-- DIP switches: off = lever left, ON = lever right -->
+<text x="657" y="423" font-size="9" fill="#ccc" text-anchor="middle">off</text>
+<text x="686" y="423" font-size="9" fill="#fff" font-weight="700" text-anchor="middle">ON</text>
+<rect x="645" y="428" width="53" height="89" rx="3" fill="#2a2a2a" stroke="#666"/>
+<g font-size="9" fill="#fff" text-anchor="middle"><text x="649" y="450">1</text><text x="649" y="475">2</text><text x="649" y="499">3</text></g>
+<g fill="#555"><rect x="653" y="440" width="38" height="14"/><rect x="653" y="465" width="38" height="14"/><rect x="653" y="489" width="38" height="14"/></g>
+<g fill="#f3efe6"><rect x="655" y="442" width="16" height="10"/><rect x="673" y="467" width="16" height="10"/><rect x="673" y="491" width="16" height="10"/></g>
+<g font-size="10" fill="#fff" text-anchor="end" font-family="Menlo,monospace"><text x="640" y="451">MS3</text><text x="640" y="476">MS2</text><text x="640" y="500">MS1</text></g>
+<g font-size="10" font-weight="700" fill="#f5c518"><text x="703" y="451">off</text><text x="703" y="476">ON</text><text x="703" y="500">ON</text></g>
+<text x="645" y="530" font-size="10" fill="#ccc">= 1/16 step</text>
+
+<!-- VIN / GND screw terminal -->
+<rect x="766" y="460" width="82" height="114" rx="3" fill="#2e9d3a" stroke="#0d4d16" stroke-width="1.5"/>
+<path d="M770,517 H844" stroke="#0d4d16" stroke-width="3"/>
+<path class="w v5" d="M816,330 V479"/><circle class="dot" cx="816" cy="330" r="7" fill="#e0262b"/>
+<path class="w gnd" d="M760,360 V546 H816"/><circle class="dot" cx="760" cy="360" r="7" fill="#222"/>
+<g fill="#ddd" stroke="#888" stroke-width="1.5"><circle cx="816" cy="479" r="13"/><circle cx="816" cy="546" r="13"/></g>
+<path d="M808,479 H824 M816,471 V487 M808,546 H824 M816,538 V554" stroke="#666" stroke-width="2"/>
+<g font-size="11" fill="#fff" font-family="Menlo,monospace" text-anchor="middle">
+  <text transform="rotate(90 858 500)" x="858" y="500">VIN</text>
+  <text transform="rotate(90 858 560)" x="858" y="560">GND</text>
+</g>
+
+<!-- TMC2209 plugged into the two red sockets -->
+<text x="728" y="532" font-size="10" fill="#fff" font-weight="700" text-anchor="middle" font-family="Menlo,monospace">▲VIN</text>
+<rect x="572" y="536" width="176" height="230" rx="3" fill="#1f2d44" stroke="#000" stroke-width="1.5"/>
+<g fill="#d4a017">
+  <rect x="586" y="548" width="8" height="8"/><rect x="586" y="576" width="8" height="8"/><rect x="586" y="604" width="8" height="8"/><rect x="586" y="632" width="8" height="8"/>
+  <rect x="586" y="660" width="8" height="8"/><rect x="586" y="688" width="8" height="8"/><rect x="586" y="716" width="8" height="8"/><rect x="586" y="744" width="8" height="8"/>
+  <rect x="724" y="548" width="8" height="8"/><rect x="724" y="576" width="8" height="8"/><rect x="724" y="604" width="8" height="8"/><rect x="724" y="632" width="8" height="8"/>
+  <rect x="724" y="660" width="8" height="8"/><rect x="724" y="688" width="8" height="8"/><rect x="724" y="716" width="8" height="8"/><rect x="724" y="744" width="8" height="8"/>
+</g>
+<g fill="none" stroke="#ff4d4d" stroke-width="2.5"><circle cx="590" cy="552" r="9"/><circle cx="728" cy="552" r="9"/></g>
+<g font-size="10" fill="#fff" font-family="Menlo,monospace">
+  <text x="602" y="556" fill="#ff6b6b" font-weight="700">EN</text><text x="602" y="584">MS1</text><text x="602" y="612">MS2</text>
+  <text x="602" y="724">STEP</text><text x="602" y="752">DIR</text>
+  <g text-anchor="end">
+    <text x="716" y="556" fill="#ff6b6b" font-weight="700">VM</text><text x="716" y="584">GND</text><text x="716" y="612">2B</text><text x="716" y="640">2A</text>
+    <text x="716" y="668">1A</text><text x="716" y="696">1B</text><text x="716" y="724">VDD</text><text x="716" y="752">GND</text>
+  </g>
+</g>
+<rect x="632" y="622" width="58" height="44" rx="2" fill="#8a8f99"/>
+<path d="M640,624 V664 M648,624 V664 M656,624 V664 M664,624 V664 M672,624 V664 M680,624 V664" stroke="#6b707a" stroke-width="3"/>
+<text x="661" y="684" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">TMC2209</text>
+<text x="661" y="698" font-size="9" fill="#bbb" text-anchor="middle">BTT V1.3</text>
+<text x="661" y="712" font-size="9" fill="#f5c518" text-anchor="middle">Vref 1.0 V</text>
+
+<!-- EN / STEP / DIR header: each row is G V S, pins stick out to the left -->
+<rect x="482" y="659" width="15" height="73" fill="#111" stroke="#444"/>
+<rect x="499" y="659" width="15" height="73" fill="#d63a3a"/>
+<rect x="516" y="659" width="15" height="73" fill="#f5c518"/>
+<g stroke="#b9b9b9" stroke-width="3" stroke-linecap="round">
+  <path d="M523,662 H452 M506,671 H452 M489,680 H452"/>
+  <path d="M523,687 H452 M506,696 H452 M489,705 H452"/>
+  <path d="M523,711 H452 M506,720 H452 M489,729 H452"/>
+</g>
+<g font-size="11" font-weight="700" fill="#fff" font-family="Menlo,monospace">
+  <text x="537" y="675">EN</text><text x="537" y="700">STEP</text><text x="537" y="724">DIR</text>
+</g>
+<g font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Menlo,monospace">
+  <text x="489" y="746">G</text><text x="507" y="746">V</text><text x="524" y="746">S</text>
+</g>
+
+<!-- ESP32 -> header (signal to S, 3V3 to a V, GND to a G) -->
+<path class="w en"  d="M360,600 H440 V662 H452"/>
+<path class="w v33" d="M360,622 H430 V671 H452"/>
+<path class="w stp" d="M360,644 H420 V687 H452"/>
+<path class="w dir" d="M360,666 H410 V711 H452"/>
+<path class="w gnd" d="M360,688 H400 V729 H452"/>
+
+<!-- motor socket (white, 4 pins) -->
+<rect x="787" y="603" width="63" height="140" rx="3" fill="#f4f4f4" stroke="#999"/>
+<g fill="#888"><rect x="808" y="625" width="8" height="8"/><rect x="808" y="652" width="8" height="8"/><rect x="808" y="678" width="8" height="8"/><rect x="808" y="703" width="8" height="8"/></g>
+
+<!-- ===== motor ===== -->
+<path class="w cB" d="M812,629 H895 V604 H935"/>
+<path class="w cB" d="M812,656 H935"/>
+<path class="w cA" d="M812,682 H935"/>
+<path class="w cA" d="M812,707 H895 V734 H935"/>
+<g font-size="10" font-weight="700" fill="#fff" font-family="Menlo,monospace">
+  <text x="852" y="624">2B</text><text x="852" y="651">2A</text><text x="852" y="677">1A</text><text x="852" y="702">1B</text>
+</g>
+<rect x="925" y="565" width="125" height="265" rx="10" style="fill:#2b2b2e;stroke:#1d1d1f;stroke-width:2"/>
+<text x="987" y="584" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">NEMA 17</text>
+<rect x="927" y="592" width="18" height="154" rx="2" fill="#f4f4f4" stroke="#999"/>
+<g fill="#888"><rect x="932" y="600" width="8" height="8"/><rect x="932" y="652" width="8" height="8"/><rect x="932" y="678" width="8" height="8"/><rect x="932" y="730" width="8" height="8"/></g>
+<g fill="#bbb" font-size="11" text-anchor="middle"><text x="936" y="634">×</text><text x="936" y="712">×</text></g>
+<g font-size="9" fill="#ccc" text-anchor="middle"><text x="952" y="607">6</text><text x="952" y="633">5</text><text x="952" y="659">4</text><text x="952" y="685">3</text><text x="952" y="711">2</text><text x="952" y="737">1</text></g>
+<text x="962" y="634" font-size="11" font-weight="700" fill="#2ec4a6">coil B</text>
+<text x="962" y="712" font-size="11" font-weight="700" fill="#f06292">coil A</text>
+<text x="962" y="647" font-size="9" fill="#ccc">pins 4 + 6</text>
+<text x="962" y="725" font-size="9" fill="#ccc">pins 1 + 3</text>
+<circle cx="1022" cy="670" r="14" fill="#3a3a3e" stroke="#777"/><circle cx="1022" cy="670" r="4" fill="#ccc"/>
+<text x="987" y="770" font-size="9.5" fill="#ccc" text-anchor="middle">42DYB311C-21D18</text>
+<text x="987" y="784" font-size="9.5" fill="#ccc" text-anchor="middle">1.0 A · 3.6 Ω a coil</text>
+<text x="987" y="800" font-size="9.5" fill="#f5c518" text-anchor="middle">usual layout:</text>
+<text x="987" y="813" font-size="9.5" fill="#f5c518" text-anchor="middle">test yours, page 3</text>
+
+<!-- ===== LED power drops ===== -->
+<circle class="dot" cx="110" cy="330" r="7" fill="#e0262b"/>
+<circle class="dot" cx="60" cy="360" r="7" fill="#222"/>
+<path class="w v5" d="M110,330 V815 H270 V932"/>
+<path class="w gnd" d="M60,360 V830 H240 V932"/>
+<!-- ===== data line ===== -->
+<path class="w data" d="M300,800 V932"/>
+
+<!-- ===== the board ===== -->
+<path d="M20,862 H210 M345,862 H1045" stroke="#9a7b4f" stroke-width="10"/>
+<ellipse cx="278" cy="862" rx="66" ry="9" fill="#fff" stroke="#9a7b4f" stroke-width="3"/>
+<text x="352" y="853" class="lab" font-weight="700">6 mm hole: 4 wires (5 V, GND, ring data, strip data)</text>
+<text x="1040" y="853" class="lab" text-anchor="end">BEHIND THE BOARD ↑</text>
+<text x="1040" y="886" class="lab" text-anchor="end">FRONT OF THE BOARD ↓</text>
+
+<!-- ===== LED ring ===== -->
+<rect x="222" y="922" width="196" height="36" rx="6" fill="#1d1d1f"/>
+<g fill="#d4a017"><circle cx="240" cy="934" r="6"/><circle cx="270" cy="934" r="6"/><circle cx="300" cy="934" r="6"/>
+<circle cx="340" cy="934" r="6"/><circle cx="370" cy="934" r="6"/><circle cx="400" cy="934" r="6"/></g>
+<g font-size="10" font-weight="700" text-anchor="middle" fill="#fff">
+  <text x="240" y="954">GND</text><text x="270" y="954">VCC</text><text x="300" y="954">IN</text>
+  <text x="340" y="954">OUT</text><text x="340" y="918" font-size="9" fill="#e0262b">unused</text><text x="370" y="954">VCC</text><text x="400" y="954">GND</text>
+</g>
+<circle cx="320" cy="1058" r="80" fill="none" stroke="#1d1d1f" stroke-width="24"/>
+<g fill="#fff" stroke="#999" stroke-width="1">
+  <rect x="314" y="1132" width="12" height="12"/><rect x="243" y="1098" width="12" height="12" transform="rotate(30 249 1104)"/>
+  <rect x="385" y="1098" width="12" height="12" transform="rotate(-30 391 1104)"/><rect x="228" y="1052" width="12" height="12"/>
+  <rect x="400" y="1052" width="12" height="12"/><rect x="243" y="1006" width="12" height="12" transform="rotate(-30 249 1012)"/>
+  <rect x="385" y="1006" width="12" height="12" transform="rotate(30 391 1012)"/><rect x="314" y="972" width="12" height="12"/>
+</g>
+<text x="320" y="1060" class="title" text-anchor="middle" font-size="15">LED ring</text>
+<text x="320" y="1078" class="sub" text-anchor="middle" font-size="11">CJMCU-2812-16</text>
+<text x="320" y="1092" class="sub" text-anchor="middle" font-size="11">LEDs 0–15</text>
+<text x="214" y="938" class="lab" text-anchor="end" font-size="10">pads on</text><text x="214" y="951" class="lab" text-anchor="end" font-size="10">the back</text>
+
+<!-- GPIO 17 -> strip 1; strip power from the ring's OUT-side pads (or the same Wago) -->
+<path class="w data" d="M324,800 V880 H490 V985 H530"/>
+<path class="w v5" d="M370,932 V894 H475 V998 H530"/>
+<path class="w gnd" d="M400,932 V908 H460 V1011 H530"/>
+
+<!-- ===== strip 1 ===== -->
+<rect x="530" y="970" width="440" height="50" rx="5" fill="#f5f5f5" stroke="#1d1d1f" stroke-width="2"/>
+<g class="pin" font-size="10"><text x="536" y="989">DIN</text><text x="536" y="1002">5V</text><text x="536" y="1015">GND</text></g>
+<g fill="#fff" stroke="#999"><rect x="580" y="976" width="22" height="22"/><rect x="614" y="976" width="22" height="22"/><rect x="648" y="976" width="22" height="22"/><rect x="682" y="976" width="22" height="22"/><rect x="716" y="976" width="22" height="22"/><rect x="750" y="976" width="22" height="22"/><rect x="784" y="976" width="22" height="22"/><rect x="818" y="976" width="22" height="22"/><rect x="852" y="976" width="22" height="22"/><rect x="886" y="976" width="22" height="22"/><rect x="920" y="976" width="22" height="22"/></g>
+<path d="M590,1011 H940" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="600" y="964" class="lab" font-weight="700">Strip 1</text>
+<!-- strip 1 end -> strip 2 (strip 2 is turned round, so its DIN end is on the right) -->
+<path class="w data" d="M970,985 H1010 V1090 H970"/>
+<path class="w v5" d="M970,998 H1000 V1076 H970"/>
+<path class="w gnd" d="M970,1011 H990 V1062 H970"/>
+<!-- ===== strip 2 ===== -->
+<rect x="530" y="1050" width="440" height="50" rx="5" fill="#f5f5f5" stroke="#1d1d1f" stroke-width="2"/>
+<g class="pin" font-size="10" text-anchor="end"><text x="964" y="1066">GND</text><text x="964" y="1080">5V</text><text x="964" y="1094">DIN</text></g>
+<g fill="#fff" stroke="#999"><rect x="556" y="1056" width="22" height="22"/><rect x="590" y="1056" width="22" height="22"/><rect x="624" y="1056" width="22" height="22"/><rect x="658" y="1056" width="22" height="22"/><rect x="692" y="1056" width="22" height="22"/><rect x="726" y="1056" width="22" height="22"/><rect x="760" y="1056" width="22" height="22"/><rect x="794" y="1056" width="22" height="22"/><rect x="828" y="1056" width="22" height="22"/><rect x="862" y="1056" width="22" height="22"/><rect x="896" y="1056" width="22" height="22"/></g>
+<path d="M920,1090 H566" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="600" y="1044" class="lab" font-weight="700">Strip 2 (turned round)</text>
+<text x="750" y="1122" class="lab" text-anchor="middle">RGBW strips, 11 LEDs each: strip 1 = LEDs 16–26, strip 2 = 27–37 · follow the printed arrows</text>
+<text x="750" y="1140" class="lab" text-anchor="middle">GPIO 17 → strip 1 DIN. Ring OUT is not used: RGBW strips can't share the ring's data line.</text>
+<text x="750" y="1158" class="lab" text-anchor="middle">Strip 5V and GND can come from the ring's OUT-side pads or from the same Wago.</text>
+</svg>
+
+<div class="legend">
+  <span><i style="border-color:#e0262b"></i>+5 V</span>
+  <span><i style="border-color:#222"></i>GND</span>
+  <span><i style="border-color:#1f9d55"></i>LED data</span>
+  <span><i style="border-color:#f28c28"></i>3.3 V logic</span>
+  <span><i style="border-color:#8e44ad"></i>STEP</span>
+  <span><i style="border-color:#1e88e5"></i>DIR</span>
+  <span><i style="border-color:#7f8c8d"></i>EN</span>
+  <span><i style="border-color:#c2185b"></i>motor coil A</span>
+  <span><i style="border-color:#16a085"></i>motor coil B</span>
+  <span>● joined</span>
+  <span>Lines that cross without a dot are not joined.</span>
+</div>
+</section>
+
+<!-- ============ PAGE 2: connections and checks ============ -->
+<section class="page">
+<h2>Parts</h2>
+<table>
+<tr><th>Part</th><th>Model</th><th>Notes</th></tr>
+<tr><td>Controller</td><td>ESP32-WROOM-32D dev board</td><td>Runs WLED and the motor add-on.</td></tr>
+<tr><td>Motor</td><td>42DYB311C-21D18 (NEMA 17)</td><td>1.8° a step, 1.0 A, 3.6 Ω a coil. 6-pin socket on the motor, 4 of the pins used. Needs a 6-pin to 4-pin stepper cable (2.0 mm to 2.54 mm, the kind sold for 3D printers).</td></tr>
+<tr><td>Driver</td><td>BIGTREETECH TMC2209 V1.3</td><td>Plugged into the "STEPPER Driver" carrier board. STEP/DIR mode.</td></tr>
+<tr><td>LED ring</td><td>CJMCU-2812-16</td><td>16 LEDs, 44 mm. Back pads: GND, VCC, IN and OUT, VCC, GND.</td></tr>
+<tr><td>LED strips</td><td>2 × 11 LEDs, RGBW (SK6812-type)</td><td>5 V. RGBW, so they need their own data pin (GPIO 17).</td></tr>
+<tr><td>Power</td><td>S-25-5, 5 V 5 A</td><td>Powers everything.</td></tr>
+</table>
+
+<h2>Every connection</h2>
+<div class="two">
+<div>
+<h3>From the power supply (V+ and V−)</h3>
+<table>
+<tr><th>From</th><th>To</th></tr>
+<tr><td>V+</td><td>ESP32 5V, carrier VIN, ring VCC (IN side)</td></tr>
+<tr><td>V−</td><td>ESP32 GND, carrier GND, ring GND (IN side)</td></tr>
+</table>
+<h3>ESP32 to the carrier board</h3>
+<table>
+<tr><th>ESP32</th><th>Carrier header</th></tr>
+<tr><td>GPIO 25</td><td>STEP, pin S</td></tr>
+<tr><td>GPIO 26</td><td>DIR, pin S</td></tr>
+<tr><td>GPIO 27</td><td>EN, pin S</td></tr>
+<tr><td>3V3</td><td>any V pin</td></tr>
+<tr><td>GND</td><td>any G pin</td></tr>
+</table>
+</div>
+<div>
+<h3>Carrier board to the motor</h3>
+<table>
+<tr><th>Carrier socket</th><th>Motor</th></tr>
+<tr><td>2B and 2A</td><td>one coil (usually pins 4 and 6)</td></tr>
+<tr><td>1A and 1B</td><td>the other coil (usually pins 1 and 3)</td></tr>
+<tr><td>—</td><td>2 pins unused (usually 2 and 5)</td></tr>
+</table>
+<h3>The LEDs</h3>
+<table>
+<tr><th>From</th><th>To</th></tr>
+<tr><td>ESP32 GPIO 16</td><td>ring IN</td></tr>
+<tr><td>ESP32 GPIO 17</td><td>strip 1 DIN</td></tr>
+<tr><td>strip 1 end (DO, 5V, GND)</td><td>strip 2 DIN, 5V, GND</td></tr>
+<tr><td>ring VCC, GND (OUT side) or the Wago</td><td>strip 1 5V, GND</td></tr>
+<tr><td>ring OUT</td><td>nothing</td></tr>
+</table>
+</div>
+</div>
+<p>All grounds meet at the supply's V−. Four wires go through the board's 6 mm hole: 5 V, GND, ring data (GPIO 16) and strip data (GPIO 17).</p>
+
+<h2 style="break-before:page;margin-top:0">Checks before powering the driver</h2>
+<p><span class="step">1</span><b>Check the carrier for a regulator.</b> Leave the driver unplugged and power only the carrier's VIN. Measure between a V pin and a G pin.<br>
+About 0 V: the carrier has no regulator, as expected. Connect the ESP32's 3V3 to V.<br>
+About 5 V: the carrier makes its own logic supply. Don't connect 3V3 to V, and ask before going on.</p>
+<p><span class="step">2</span><b>Set the DIP switches:</b> switch 1 (MS3) off, switch 2 (MS2) on, switch 3 (MS1) on. That is 1/16 microstepping, which the firmware expects.</p>
+<p><span class="step">3</span><b>Plug the driver in the right way round.</b> Hold the carrier as in the diagram: DIP switches and VIN terminal at the top, EN/STEP/DIR pins on the left. The driver's <b>EN</b> pin goes in the top of the left red socket, and its <b>VM</b> pin in the top of the right red socket, marked ▲VIN. Check against the names printed on the driver.</p>
+<div class="warn"><b>A driver plugged in backwards is destroyed as soon as it's powered.</b> Never plug in or unplug the motor while the power is on.</div>
+<p><span class="step">4</span><b>Set the motor current.</b> With VIN and V both powered, measure between the driver's pot and GND, and turn the pot to <b>1.0 V</b>. That is about 0.7 A, under the motor's 1.0 A. If the motor skips, raise it to 1.2 V at most.</p>
+<p><span class="step">5</span><b>Find the motor's coil pairs</b> (see "The motor's pins" below).</p>
+
+<h2>The motor's pins</h2>
+<p>The motor's socket has 6 pins but only 4 are used: two pairs, one for each coil. The carrier only needs to know which pins pair up. <b>2B and 2A take one coil, 1A and 1B the other.</b> Which way round a pair goes only changes the direction, and the Reverse button fixes that.</p>
+<p><b>With a multimeter</b> (Ω setting, power off, motor unplugged): measure between pins. A coil reads about 3.6 Ω. Two different coils, or an unused pin, read nothing (open). On these motors the coils are usually pins 1+3 and 4+6, with 2 and 5 unused.</p>
+<p><b>With the cable already on the motor</b>, test at the 4-pin end instead: the two left pins should read about 3.6 Ω, the two right pins the same, and the middle two nothing. If so, it plugs straight into the carrier as it is.</p>
+<p><b>Without a meter:</b> touch two pins together with a bit of wire and turn the shaft by hand. If it suddenly gets stiff and notchy, those two pins are a coil.</p>
+
+<h2>Things to know</h2>
+<div class="tip"><b>The motor runs from 5 V.</b> The carrier is labelled 12–24 V, but it only passes VIN through to the driver, and the TMC2209 works from 4.75 V. At 5 V there is plenty of torque at slow speeds for a light disc. If it buzzes, skips or stalls at the speed you want, add a 12 V supply to the carrier's VIN only. Keep the 5 V supply for the ESP32 and the LEDs, and join the two grounds.</div>
+<div class="tip"><b>LED data is 3.3 V into 5 V LEDs.</b> That usually works over a short wire. If the first LEDs flicker or show random colours, add a 74AHCT125 level shifter between GPIO 16 and ring IN.</div>
+<div class="warn"><b>Mains:</b> screw L, N and earth in firmly and keep the terminal cover closed. If you aren't confident wiring mains, have someone qualified do it.</div>
+</section>
+
+<!-- ============ PAGE 3: firmware and use ============ -->
+<section>
+<h2>Installing the firmware (once)</h2>
+<p>Connect the ESP32 to the Mac by USB, then run this in Terminal:</p>
+<pre>cd ~/Documents/acrylic-ting/firmware/WLED
+~/.platformio/penv/bin/pio run -e orbit -t upload</pre>
+<p class="small">Most dev boards are fine with the 5 V supply connected at the same time as USB. If you're unsure, disconnect the ESP32's 5 V wire while it's on USB.</p>
+<ol>
+<li>On your phone, join the Wi-Fi network <b>Orbit-AP</b> (password <code>wled1234</code>). Pick your home Wi-Fi on the page that opens.</li>
+<li>Go back to your home Wi-Fi and open <b>http://orbit.local/orbit</b>. If <code>.local</code> addresses don't work on your phone, use the ESP32's IP address from your router.</li>
+<li>The LEDs split themselves into Ring, Strip 1 and Strip 2 at every start-up. If the ESP32 had older WLED settings on it, set LED Preferences to: GPIO 16, 16 LEDs, WS281x; and GPIO 17, 22 LEDs, SK6812 RGBW.</li>
+</ol>
+
+<h2>The control page</h2>
+<p><b>http://orbit.local/orbit</b> is served by the ESP32 itself, so nothing else needs to be running. WLED's full page is still at <b>http://orbit.local/</b>.</p>
+<ul>
+<li><b>Motor:</b> Start/Stop, speed (0–60 rpm), direction, and the speed it's turning at right now. It speeds up and slows down smoothly.</li>
+<li><b>Lights:</b> on/off, brightness, your WLED presets, and the effect, palette, colour, speed and intensity and direction of the Ring, Strip 1 and Strip 2 separately. WLED's own page has an <b>Orbit</b> button in its top bar to come back.</li>
+<li>A preset saved in WLED while the motor runs stores the motor's speed too. Applying it sets the lights and the motor together.</li>
+</ul>
+
+<h2>Motor settings</h2>
+<p>In WLED: Config › Usermods › orbit.</p>
+<table>
+<tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+<tr><td>pin</td><td>25, 26, 27</td><td>STEP, DIR and EN</td></tr>
+<tr><td>microsteps</td><td>16</td><td>Must match the DIP switches.</td></tr>
+<tr><td>maxRpm</td><td>60</td><td>Top speed allowed.</td></tr>
+<tr><td>ramp</td><td>10</td><td>rpm gained or lost each second.</td></tr>
+<tr><td>invert</td><td>off</td><td>Swaps Forward and Reverse.</td></tr>
+<tr><td>hold</td><td>off</td><td>Keeps the motor powered when stopped. It holds the disc still but stays warm.</td></tr>
+<tr><td>bootOn, bootRpm</td><td>off, 6</td><td>Whether it spins at power-on, and how fast.</td></tr>
+</table>
+
+<h2>Controlling it from other apps</h2>
+<p>It uses WLED's JSON API. For example, to start the motor at 6 rpm:</p>
+<pre>POST http://orbit.local/json/state
+{"orbit": {"on": true, "rpm": 6, "rev": false}}</pre>
+<p class="small"><code>"on": "t"</code> toggles. <code>GET /json/state</code> returns the motor's state, including <code>now</code>, the speed it's turning at.</p>
+
+<h2>If something doesn't work</h2>
+<table>
+<tr><th>What you see</th><th>Try</th></tr>
+<tr><td>Motor hums but doesn't turn</td><td>A coil pair is split (page 3): 2B–2A and 1A–1B must each be one coil (about 3.6 Ω). Or the current is too low: raise Vref a little.</td></tr>
+<tr><td>Motor turns the wrong way</td><td>Tap Reverse, or turn on <b>invert</b> in the motor settings.</td></tr>
+<tr><td>Motor skips at higher speeds</td><td>Lower the speed or the ramp, or give the carrier a 12 V supply.</td></tr>
+<tr><td>Driver gets very hot</td><td>Lower Vref, and keep <b>hold</b> off.</td></tr>
+<tr><td>LEDs flicker or show wrong colours</td><td>Check the shared ground, then add the 74AHCT125 level shifter.</td></tr>
+<tr><td>First LED dies, or LEDs flicker when the motor starts</td><td>Add a 330 Ω resistor in the data line and a 1000 µF capacitor across 5 V and GND. They are drawn in Orbit-electronics-with-protection.pdf.</td></tr>
+<tr><td>Strips show a repeating green, blue, red pattern</td><td>The strips are on the ring's data line, or set up as RGB. They need GPIO 17 and type SK6812 RGBW.</td></tr>
+<tr><td>Strips don't light</td><td>Check the GPIO 17 → strip 1 DIN wire, and that the strips' arrows point away from where the data comes in.</td></tr>
+<tr><td>Page says "motor module not running"</td><td>The firmware on the board isn't the Orbit build. Flash it again with the command above.</td></tr>
+</table>
+<p class="small">Firmware: WLED 16.0.1 with the Orbit motor add-on, in <code>firmware/</code> of the acrylic-ting project. Wiring for the parts as photographed on 16 December 2026.</p>
+</section>
+</body></html>
