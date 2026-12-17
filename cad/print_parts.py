@@ -1,14 +1,14 @@
-# The 3D printed parts of Orbit as STEP files for Fusion, and STL files for the slicer: the spinning disc (a white skin and a black
-# lining, printed together in two colours), the black LED mount and (when it is switched on) the fixed sleeve for the moire. All
+# The 3D printed parts of Orbit as STEP files for Fusion, and STL files for the slicer: the spinning disc (white) and its shade
+# (its own part, slid in from the back: a white ring then black slats, one colour change), the black LED mount and (when it is switched on) the fixed sleeve for the moire. All
 # of them are made from cad/parts.json, the file the web viewer's 3D print view edits and saves; the openings round the disc and
 # the sleeve come from the viewer's own outlines (node runs cad/openings.mjs), so these files and the viewer's cannot disagree.
 # Which sizes are given and which are proposed: cad/README.md.
 #
 # Run (from the project folder):  cad/.venv/bin/python cad/print_parts.py
 # Writes into cad/out/:
-#   orbit-disc.step                 the disc's two bodies, white and black, coloured, on its front as it prints (no supports)
-#   orbit-disc-white.stl            the slicer's two parts of the disc: load both as one object, one part each colour
-#   orbit-disc-black.stl
+#   orbit-disc.step / orbit-disc-white.stl   the disc, on its front as it prints (no supports)
+#   orbit-shade.step
+#   orbit-shade.stl                 the shade: print ring down, white, then change to black where the slats start
 #   orbit-led-mount.step / .stl     the mount, as it stands and prints
 #   orbit-sleeve.step / .stl        only with the sleeve switched on in parts.json
 #   orbit-print-assembly.step       the parts where they stand over the board (z = 0 is the board's face), for Fusion
@@ -55,6 +55,8 @@ def dims(d):
     under = top + D["gap"]
     disc = dict(r0=r0, rl=rl, r1=r1, rim=D["rim"], under=under, top=under + D["front"], cut=min(D["openings"]["upTo"], under) - D["rim"],
                 tip=B["motorPocket"] - B["thick"] + d["motor"]["shaft"]["out"])
+    H = D["shade"]      # the shade, its own part, its ring in a rebate in the front's underside (as dims() in src/printParts.js)
+    disc["shade"] = dict(r0=r0, r1=rl - H["slack"], ring_from=D["rim"] + disc["cut"], top=under + H["rebate"], cut_in=r0 - H["slack"])
     sleeve = dict(r0=S["inside"] / 2, r1=S["inside"] / 2 + S["wall"], rim=D["rim"], under=under)
     return dict(disc=disc, sleeve=sleeve, mount=mount)
 
@@ -105,16 +107,20 @@ def frustum(ra, rb, z0, z1):
 def disc_solid(d, walls):
     """The disc's white skin: the outer wall with its openings, the front, and the post whose D hole ends at the shaft's tip."""
     P, k = d["disc"]["post"], dims(d)["disc"]
-    cup = Pos(0, 0, k["rim"]) * Cylinder(k["r1"], k["top"] - k["rim"], align=LOW) - Pos(0, 0, k["rim"] - 1) * Cylinder(k["rl"], k["under"] - k["rim"] + 1, align=LOW)
+    h = k["shade"]
+    inside = [(0, k["rim"] - 1), (k["rl"], k["rim"] - 1), (k["rl"], h["top"]), (h["cut_in"], h["top"]), (h["cut_in"], k["under"]), (0, k["under"])]      # with the rebate for the shade's ring
+    cup = Pos(0, 0, k["rim"]) * Cylinder(k["r1"], k["top"] - k["rim"], align=LOW) - revolve(Plane.XZ * make_face(Polyline(*inside, close=True)), Axis.Z)
     disc = cut_openings(cup, walls["disc"], k["r0"], k["r1"])
     post = Pos(0, 0, P["bottom"]) * Cylinder(P["across"] / 2, k["under"] + 0.5 - P["bottom"], align=LOW)
     return disc + post - d_hole({**d["motor"]["shaft"], "slack": P["slack"]}, P["bottom"] - 1, min(k["tip"], k["under"] - 0.6))
 
 
 def lining_solid(d, walls):
-    """The disc's black lining, inside the white wall from the rim up to the front, cut with the same openings, right through the rim."""
+    """The shade, inside the white wall from the rim up into the rebate in the front, cut with the same openings, right through the rim.
+    Printed ring down: white for the ring, then black."""
     k = dims(d)["disc"]
-    return cut_openings(tube(k["r0"], k["rl"], k["rim"], k["under"]), walls["disc"], k["r0"], k["r1"])
+    h = k["shade"]
+    return cut_openings(tube(h["r0"], h["r1"], k["rim"], h["top"]), walls["disc"], k["r0"], k["r1"])
 
 
 def shaft_test(d, slacks=(0, 0.05, 0.1, 0.15)):
@@ -277,9 +283,9 @@ if __name__ == "__main__":
     k = dims(d)
     white, black = Color(0.95, 0.95, 0.93), Color(0.11, 0.11, 0.12)
     disc, lining, mount = disc_solid(d, walls), lining_solid(d, walls), mount_solid(d)
-    disc.label, disc.color, lining.label, lining.color, mount.label, mount.color = "Orbit disc, white", white, "Orbit disc, black lining", black, "Orbit LED mount", black
+    disc.label, disc.color, lining.label, lining.color, mount.label, mount.color = "Orbit disc, white", white, "Orbit shade", black, "Orbit LED mount", black
     upside_down = lambda s, top: Pos(0, 0, top) * Rot(180, 0, 0) * s      # the disc prints on its front; the mount as it stands
-    files = {"disc-white": (disc, k["disc"]["top"]), "disc-black": (lining, k["disc"]["top"]), "led-mount": (mount, 0)}
+    files = {"disc-white": (disc, k["disc"]["top"]), "shade": (lining, k["disc"]["shade"]["top"]), "led-mount": (mount, 0)}
     placed = [disc, lining, mount]
     if d["sleeve"]["on"]:
         sleeve = sleeve_solid(d, walls)
@@ -294,7 +300,8 @@ if __name__ == "__main__":
         export_stl(bed, str(OUT / f"orbit-{name}.stl"), tolerance=0.01, angular_tolerance=0.1)
         box = solid.bounding_box()
         print(f"{name}: valid {solid.is_valid}  solids {len(solid.solids())}  {box.size.X:.1f} x {box.size.Y:.1f} x {box.size.Z:.1f} mm  {solid.volume / 1000:.2f} cm3")
-    export_step(Compound(label="Orbit disc", children=[on_bed["disc-white"], on_bed["disc-black"]]), str(OUT / "orbit-disc.step"))
+    export_step(on_bed["disc-white"], str(OUT / "orbit-disc.step"))
+    export_step(on_bed["shade"], str(OUT / "orbit-shade.step"))
     export_step(on_bed["led-mount"], str(OUT / "orbit-led-mount.step"))
     if "sleeve" in on_bed:
         export_step(on_bed["sleeve"], str(OUT / "orbit-sleeve.step"))

@@ -36,7 +36,8 @@ cad/.venv/bin/python cad/print_parts.py
 This needs build123d, which is installed in `cad/.venv`, and node. Output:
 
 - `orbit-disc.step`: the disc's two bodies, coloured white and black, on its front as it prints (no supports).
-- `orbit-disc-white.stl` and `orbit-disc-black.stl`: for the slicer. Load both as **one object with two parts** and give each its colour. They share one origin, so they line up.
+- `orbit-disc-white.stl`: the disc, white, printed on its front.
+- `orbit-shade.stl`: the shade, its own part (2026-12-17). Print it ring down: white for the ring, then one colour change to black where the slats start (1.5 mm; 3.5 mm on the one-strip version). It slides into the disc from the back, its ring into a 0.5 mm rebate in the front's underside, with 0.15 mm slack.
 - `orbit-led-mount`: printed **as it stands**, its foot on the bed. The shelf overhangs at 50° from upright, which PLA prints without supports.
 - `orbit-sleeve`: only when the sleeve is on.
 - `orbit-print-assembly.step`: all the parts in their places over the board.

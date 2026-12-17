@@ -128,6 +128,8 @@ export function spinner(d) {
   add(cap, new THREE.CylinderGeometry(post, post, tz[0] - cm(D.post.bottom), 32).rotateX(Math.PI / 2).translate(0, 0, (tz[0] + cm(D.post.bottom)) / 2), white);
   const cutWall = (colour) => plastic(colour, { side: THREE.DoubleSide, alphaTest: 0.5 });      // its alphaMap, the openings, comes with set()
   const skirt = [add(cap, wall(cm(k.disc.rl), cm(k.disc.r1), cm(k.disc.rim), tz[0]), cutWall(PLA.white)), add(cap, wall(cm(k.disc.r0), cm(k.disc.rl), cm(k.disc.rim), tz[0]), cutWall(PLA.black))];
+  const sh = k.disc.shade;      // the shade's ring prints white (Tom, 2026-12-17): drawn over the black wall's top
+  add(cap, ring(cm(sh.r0 - 0.02), cm(k.disc.rl), cm(sh.ringFrom), tz[0]), white);
 
   // the fixed sleeve outside the cap (only with the moire switched on): a solid foot on the board, the cut wall above it
   const sleeve = part(), [s0, s1] = [cm(k.sleeve.r0), cm(k.sleeve.r1)];

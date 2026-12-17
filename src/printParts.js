@@ -56,6 +56,10 @@ export function dims(d) {
   const mount = { r0: mi, r1: mo, top, bore, hubR: bore + M.hub.wall, ringIn, ringOut, rc, seat, ringTop, collarTop, join, slope, w0, w1, wiresZ: (w0 + w1) / 2, strip, foot, ledR: mo + L.strip.thick * 0.6 };
   const under = top + D.gap, tip = B.motorPocket - B.thick + sh.out;
   const disc = { r0, rl, r1, mid: (r0 + r1) / 2, rim: D.rim, under, top: under + D.front, cut: Math.min(D.openings.upTo, under) - D.rim, tall: under - D.rim, tip };
+  // the shade (Tom, 2026-12-17): its own part, slid in from the back, its ring up in a rebate in the front's underside; printed
+  // ring down, white for the ring (no black line through the front) then black for the slats: one colour change at `ring` mm
+  disc.shade = { r0, r1: rl - D.shade.slack, from: D.rim, ringFrom: D.rim + disc.cut, top: under + D.shade.rebate, cutIn: r0 - D.shade.slack };
+  disc.shade.ring = disc.shade.top - disc.shade.ringFrom;
   const S = d.sleeve, s0 = S.inside / 2;
   const sleeve = { r0: s0, r1: s0 + S.wall, mid: s0 + S.wall / 2, rim: D.rim, under, cut: disc.cut, tall: disc.tall };
   return { disc, sleeve, mount };
@@ -108,6 +112,8 @@ function dHole(sh, z0, z1) {
   return prism(s, z0, z1, 64);
 }
 
+/** An outline (radius, height) turned round z, its faces looking out. */
+const lathe = (pts) => { const g = plain(new THREE.LatheGeometry([...pts, pts[0]].map(([r, z]) => new THREE.Vector2(r, z)), SEGMENTS).rotateX(Math.PI / 2)); return check(g).volume < 0 ? plain(new THREE.LatheGeometry([...pts, pts[0]].reverse().map(([r, z]) => new THREE.Vector2(r, z)), SEGMENTS).rotateX(Math.PI / 2)) : g; };
 const tube = (r0, r1, z0, z1) => { const s = new THREE.Shape(); s.absarc(0, 0, r1, 0, 2 * Math.PI, false); const h = new THREE.Path(); h.absarc(0, 0, r0, 0, 2 * Math.PI, true); s.holes.push(h); return prism(s, z0, z1); };
 /** A cone's frustum about z, from radius ra at z0 to rb at z1. */
 const frustum = (ra, rb, z0, z1, n = SEGMENTS) => plain(new THREE.CylinderGeometry(rb, ra, z1 - z0, n).rotateX(Math.PI / 2).translate(0, 0, (z0 + z1) / 2));
@@ -118,17 +124,23 @@ const spoke = (r0, r1, wide, z0, z1, deg) => plain(new THREE.BoxGeometry(r1 - r0
  *  comes through it), and the post that sits on the motor's shaft. The D hole ends at the shaft's tip, so the disc rests there. */
 export function discSolid(d) {
   const D = d.disc, k = dims(d).disc;
-  let disc = evaluator.evaluate(brush(cylinder(k.r1, k.rim, k.top)), brush(cylinder(k.rl, k.rim - 1, k.under)), SUBTRACTION);      // a cup: the wall and the front in one
+  const h = k.shade, inside = [[0, k.rim - 1], [k.rl, k.rim - 1], [k.rl, h.top], [h.cutIn, h.top], [h.cutIn, k.under], [0, k.under]];      // the inside, with the rebate for the shade's ring
+  let disc = evaluator.evaluate(brush(cylinder(k.r1, k.rim, k.top)), brush(lathe(inside)), SUBTRACTION);      // a cup: the wall and the front in one
   disc = cutOpenings(disc, k.r0, k.r1, k.rim, discSpec(d), k.cut);
   disc = evaluator.evaluate(disc, brush(cylinder(D.post.across / 2, D.post.bottom, k.under + 0.5, 48)), ADDITION);
   disc = evaluator.evaluate(disc, brush(dHole({ ...d.motor.shaft, slack: D.post.slack }, D.post.bottom - 1, Math.min(k.tip, k.under - 0.6))), SUBTRACTION);
   return disc.geometry;
 }
-/** The disc's black lining: inside the white wall, from its rim up to the front, cut with the same openings (right through the
- *  rim: Tom, 2026-12-16, "the slots need to cut through to the back edge of the disc"). */
+/** The shade: inside the white wall, from its rim up into the rebate in the front, cut with the same openings (right through the
+ *  rim: Tom, 2026-12-16, "the slots need to cut through to the back edge of the disc"); the ring above the openings holds its slats. */
 export function liningSolid(d) {
-  const k = dims(d).disc;
-  return cutOpenings(brush(tube(k.r0, k.rl, k.rim, k.under)), k.r0, k.r1, k.rim, discSpec(d), k.cut).geometry;
+  const k = dims(d).disc, h = k.shade;
+  return cutOpenings(brush(tube(h.r0, h.r1, h.from, h.top)), k.r0, k.r1, k.rim, discSpec(d), k.cut).geometry;
+}
+/** The shade's white ring, to draw over the shade (a hair bigger, so it shows white where it prints white). */
+export function shadeRingSolid(d) {
+  const h = dims(d).disc.shade;
+  return tube(h.r0 - 0.02, h.r1 + 0.02, h.ringFrom + 0.01, h.top + 0.01);
 }
 /** The fixed sleeve outside the disc, for a moire: one wall from the board up to the disc's front, solid below the disc's rim, cut above it. */
 export function sleeveSolid(d) {
@@ -198,7 +210,6 @@ export function mountSolid(d) {
   // solid ... we only need the hole for the spindle, and we need a wide hole for the wires")
   // with the foot: a lip round it, flat underneath, its top at 45 degrees from its edge up to the wall. All one outline turned round
   // the middle (from inside the shaft's hole, cut after), so no two pieces meet on the bed
-  const lathe = (pts) => { const g = plain(new THREE.LatheGeometry([...pts, pts[0]].map(([r, z]) => new THREE.Vector2(r, z)), SEGMENTS).rotateX(Math.PI / 2)); return check(g).volume < 0 ? plain(new THREE.LatheGeometry([...pts, pts[0]].reverse().map(([r, z]) => new THREE.Vector2(r, z)), SEGMENTS).rotateX(Math.PI / 2)) : g; };
   // no lip (foot.thick 0) when the strips stand on the board (Tom, 2026-12-16, two strips); no step when the strip's bottom is on the board
   const lip = F.thick <= 0 ? [[k.r1, 0]] : F.out > 0 ? [[k.foot, 0], [k.foot, F.thick], [k.r1, F.thick]] : [[k.foot, 0], [k.foot, F.thick], [k.r1, F.thick + k.foot - k.r1]];      // the rebate's flat lip on the back side only, nothing overhangs; or a lip at 45 degrees
   let m = brush(lathe([[k.bore - 1, 0], ...lip, [k.r1, k.top], [k.r0, k.top], [k.r0, k.seat], [k.bore - 1, k.seat]]));
@@ -230,7 +241,7 @@ export function mountSolid(d) {
 const flipped = (g, top) => g.rotateX(Math.PI).translate(0, 0, top);
 export const PRINTED = {
   disc: { name: "Spinning disc · white", file: "orbit-disc-white.stl", solid: discSolid, onBed: (g, d) => flipped(g, dims(d).disc.top) },
-  lining: { name: "Spinning disc · black lining", file: "orbit-disc-black.stl", solid: liningSolid, onBed: (g, d) => flipped(g, dims(d).disc.top) },
+  lining: { name: "Shade · white ring, then black", file: "orbit-shade.stl", solid: liningSolid, onBed: (g, d) => flipped(g, dims(d).disc.shade.top) },
   ledMount: { name: "LED mount · white", file: "orbit-led-mount.stl", solid: mountSolid, onBed: (g) => g },
   sleeve: { name: "Fixed sleeve", file: "orbit-sleeve.stl", solid: sleeveSolid, onBed: (g) => g },
 };

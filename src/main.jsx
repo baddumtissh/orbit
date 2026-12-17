@@ -177,7 +177,7 @@ const ROWS = (count, design) => [
     .map(([key, name, a, b]) => ({ key, name: `${name} panel`, what: `${a} × ${b} × ${CASE.T} clear acrylic` })),
   { key: "board", name: "Board", what: `${BRIEF.BOARD} × ${BRIEF.BOARD} × ${BRIEF.BOARD_T} pale wood · pockets for the motor and the mount` },
   { key: "squares", name: `Tiles × ${count}`, what: `${BRIEF.TILE} × ${BRIEF.TILE} × ${BRIEF.TILE_T} iridescent acrylic` },
-  { key: "cap", name: "Spinning disc", what: `printed, white with a black lining · ${design.disc.across} across, openings cut in its wall` },
+  { key: "cap", name: "Spinning disc", what: `printed, white, with a separate shade (white ring, black slats) · ${design.disc.across} across, openings cut in its wall` },
   { key: "leds", name: "LEDs", what: `${BRIEF.LEDS} on a strip round the LED mount · a ${design.lights.ring.across} mm ring in its top, lighting the sun` },
   { key: "sleeve", name: "Fixed sleeve, for the moiré", what: "printed · not in the brief · only with the sleeve switched on" },
   { key: "mount", name: "LED mount", what: "printed, white · the strip round its wall, the ring in its top" },
@@ -385,7 +385,7 @@ function App() {
     const made = { white: material(PRINTED_IN.white), black: material(PRINTED_IN.black), sleeve: material(DIAGRAM.COLOURS.skirt) };
     // no shadow from them: at the studio's shadow resolution it only darkens the mount inside, hiding the openings
     const swap = (part, pieces) => { spin.parts[part].children.forEach((c) => { c.visible = false; }); for (const [key, colour] of pieces) if (solids[key]) { const m = new THREE.Mesh(solids[key].geometry, made[colour]); m.raycast = () => null; spin.parts[part].add(m); meshes.push(m); } };
-    swap("cap", [["cap", "white"], ["lining", "black"]]); swap("mount", [["mount", "white"]]);
+    swap("cap", [["cap", "white"], ["lining", "black"], ["shadeRing", "white"]]); swap("mount", [["mount", "white"]]);
     if (solids.sleeve) swap("sleeve", [["sleeve", "sleeve"]]);
     return () => { for (const m of meshes) { const p = m.parent; p.remove(m); p.children.forEach((c) => { c.visible = true; }); } Object.values(made).forEach((x) => x.dispose()); };
   }, [solids, spin, fresh, section]);
@@ -612,7 +612,7 @@ function App() {
             {["disc", "lining", "ledMount", ...(design.sleeve.on ? ["sleeve"] : [])].map((key) => { const c = fresh && solids[{ disc: "cap", lining: "lining", ledMount: "mount", sleeve: "sleeve" }[key]];
               return <div key={key} style={row}><span>{PRINTED[key].name}<span style={{ fontSize: 12, color: LABEL }}>{c ? ` · ${c.volume.toFixed(1)} cm³ · ${Math.round(c.volume * PLA)} g solid PLA${c.closed ? "" : " · NOT CLOSED"}` : " · updating…"}</span></span>
                 <button style={pill(false)} onClick={() => printStl(key)} aria-label={`Download ${PRINTED[key].name} STL`}>STL</button></div>; })}
-            <div style={{ color: LABEL, fontSize: 12, marginTop: 6 }}>The disc prints in two colours as one: load both of its files as one object with two parts, white and black. STEP files for Fusion: run cad/print_parts.py (see cad/README.md).</div>
+            <div style={{ color: LABEL, fontSize: 12, marginTop: 6 }}>{`The disc prints in white. The shade prints ring down: white for its ring, then a colour change to black at ${+k.disc.shade.ring.toFixed(2)} mm, and slides into the disc from the back.`} STEP files for Fusion: run cad/print_parts.py (see cad/README.md).</div>
           </div>
           {measuring && <div style={card}>
             <div style={label}>Dimensions, mm · {VERSIONS[version].name}</div>
@@ -626,7 +626,7 @@ function App() {
             <div style={label}>Spinning disc · white, black inside its wall</div>
             <Slide name="Across" note="the brief" value={design.disc.across} show={`${design.disc.across} mm`} min={50} max={90} step={0.5} onChange={(v) => setPart("disc", { across: v })} />
             <Slide name="White skin, the wall" note="two lines of a 0.4 nozzle" value={design.disc.skin} show={`${design.disc.skin} mm`} min={0.4} max={2} step={0.05} onChange={(v) => setPart("disc", { skin: v })} />
-            <Slide name="Black lining" note="two lines of a 0.4 nozzle" value={design.disc.lining} show={`${design.disc.lining} mm`} min={0.4} max={2} step={0.05} onChange={(v) => setPart("disc", { lining: v })} />
+            <Slide name="Shade, black" note="two lines of a 0.4 nozzle" value={design.disc.lining} show={`${design.disc.lining} mm`} min={0.4} max={2} step={0.05} onChange={(v) => setPart("disc", { lining: v })} />
             <Slide name="Front, white only" note="proposed · test print" value={design.disc.front} show={`${design.disc.front} mm`} min={0.4} max={3} step={0.1} onChange={(v) => setPart("disc", { front: v })} />
             <Slide name="Gap over the mount" note="proposed" value={design.disc.gap} show={`${design.disc.gap} mm`} min={0.3} max={4} step={0.1} onChange={(v) => setPart("disc", { gap: v })} />
             <Slide name="Rim, above the board" note="Tom: as small as can be" value={design.disc.rim} show={`${design.disc.rim} mm`} min={0.3} max={8} step={0.1} onChange={(v) => setPart("disc", { rim: v })} />

@@ -20,7 +20,8 @@
     "gap": 1,
     "rim": 1,
     "openings": { "shape": "slot", "count": 12, "width": 4, "lean": 30, "height": 14, "seed": 1, "upTo": 17.5 },
-    "post": { "across": 9, "bottom": 1, "slack": 0.1 }
+    "post": { "across": 9, "bottom": 1, "slack": 0.1 },
+    "shade": { "slack": 0.15, "rebate": 0.5 }
   },
   "sleeve": { "on": false, "inside": 72, "wall": 1, "more": 1 },
   "ledMount": {
