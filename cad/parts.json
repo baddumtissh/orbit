@@ -45,7 +45,7 @@
     "foot": { "gap": 0.75, "thick": 1, "out": 0.5 },
     "hub": { "wall": 3.5, "slack": 0.5, "fillet": 2 },
     "arms": { "count": 3, "first": 90, "step": 90, "wide": 6, "thick": 2.5 },
-    "pins": { "across": 6, "hole": 6.1, "boss": 9.2, "long": 3, "at": 11 },
+    "pins": { "across": 6, "hole": 6.0, "boss": 9.2, "long": 3, "at": 11 },
     "wires": { "at": 0, "shape": "slot", "wide": 3.5, "tall": 16, "round": 6 },
     "tunnel": 18,
     "tunnelUp": 0.5
